@@ -1,329 +1,475 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
-import { ArrowDown, Github, Linkedin, Mail, ExternalLink } from "lucide-react"
-import GlitchText from "@/components/glitch-text"
-import CustomCursor from "@/components/custom-cursor"
-import ScrollIndicator from "@/components/scroll-indicator"
+import { useEffect, useRef, useState } from "react"
+
+/* ====== Typewriter taglines (hero) ====== */
+const TAGLINES = [
+  "INTERACTION DESIGN",
+  "WEB DEVELOPMENT",
+  "CREATIEF DENKEN",
+]
+
+/* ====== Data ====== */
+const SKILLS = [
+  "React / Next.js",
+  "TypeScript",
+  "JavaScript",
+  "CSS / Tailwind",
+  "UI / UX Design",
+  "GSAP / Animaties",
+]
+
+const AMBITIONS = [
+  "Geavanceerde motion design",
+  "AI-integratie in webapps",
+  "Sterke merkidentiteiten bouwen",
+]
+
+const TIMELINE = [
+  { year: "2026", label: "Op zoek naar een stageplek", sub: "HBO-ICT, klaar voor de praktijk" },
+  { year: "2025", label: "LTX Sports Shop", sub: "Premium kitesurf webshop met GSAP" },
+  { year: "2024", label: "Lenovo Legion", sub: "Interactieve product showcase" },
+  { year: "2023", label: "Start HBO-ICT", sub: "Fontys ICT & Media" },
+]
+
+const PROJECTS = [
+  {
+    num: "01",
+    title: "LTX SPORTS SHOP",
+    type: "E-COMMERCE / WEB APP",
+    year: "2025",
+    desc: "Premium kitesurf webshop voor Slingshot. Geen standaard e-commerce, maar een high-end lifestyle merk dat de sfeer van kitesurfen verkoopt.",
+    tags: ["Next.js 16", "TypeScript", "GSAP", "CSS Modules"],
+    github: "https://github.com/SemThe/ltx-sports-shop",
+  },
+  {
+    num: "02",
+    title: "LENOVO LEGION",
+    type: "PRODUCT SHOWCASE",
+    year: "2024",
+    desc: "Interactieve productpagina voor de Lenovo Legion gaming laptoplijn. Donkere, energieke UI die past bij de gaming-cultuur.",
+    tags: ["TypeScript", "CSS", "JavaScript"],
+    github: "https://github.com/SemThe/lenovolegion",
+  },
+]
+
+/* ====== Social icons (inline svg) ====== */
+function MailIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 7-10 5L2 7" />
+    </svg>
+  )
+}
+function GithubIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 .5 5 .5 5 .5c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 7.5c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  )
+}
+function LinkedinIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  )
+}
 
 export default function Home() {
-  const [scrollY, setScrollY] = useState(0)
-  const [currentSection, setCurrentSection] = useState(0)
-  const sectionsRef = useRef([])
+  const [displayed, setDisplayed] = useState("")
+  const [taglineIdx, setTaglineIdx] = useState(0)
 
+  /* Typewriter loop */
   useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY)
-
-      // Determine current section
-      const sections = sectionsRef.current
-      const scrollPosition = window.scrollY + window.innerHeight / 2
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        if (sections[i] && scrollPosition >= sections[i].offsetTop) {
-          setCurrentSection(i)
-          break
-        }
+    const target = TAGLINES[taglineIdx]
+    let i = 0
+    setDisplayed("")
+    const t = setInterval(() => {
+      i++
+      setDisplayed(target.slice(0, i))
+      if (i >= target.length) {
+        clearInterval(t)
+        setTimeout(() => setTaglineIdx((p) => (p + 1) % TAGLINES.length), 2000)
       }
-    }
+    }, 65)
+    return () => clearInterval(t)
+  }, [taglineIdx])
 
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+  /* Scroll reveal voor alle .reveal elementen */
+  useEffect(() => {
+    const els = document.querySelectorAll(".reveal")
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in")
+            obs.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.15 }
+    )
+    els.forEach((el) => obs.observe(el))
+    return () => obs.disconnect()
   }, [])
 
-  const scrollToSection = (index) => {
-    sectionsRef.current[index]?.scrollIntoView({ behavior: "smooth" })
-  }
-
   return (
-    <>
-      <CustomCursor />
-      <ScrollIndicator />
+    <main>
+      {/* ====================== HERO ====================== */}
+      <section
+        id="home"
+        className="grid-bg"
+        style={{
+          minHeight: "100dvh",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "120px 36px 80px",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        {/* Groene glow */}
+        <div style={{
+          position: "absolute",
+          top: "-10%",
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "80vw",
+          maxWidth: "900px",
+          height: "420px",
+          background: "radial-gradient(ellipse at center, rgba(0,255,65,0.12) 0%, transparent 70%)",
+          pointerEvents: "none",
+        }} />
 
-      <main className="bg-black text-white overflow-x-hidden">
-        {/* Hero Section */}
-        <section
-          ref={(el) => (sectionsRef.current[0] = el)}
-          className="min-h-screen flex flex-col justify-center items-center relative"
-        >
-          {/* Green Glow Effect */}
-          <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[75vw] h-96 bg-green-400/20 rounded-full blur-3xl animate-pulse"></div>
-            <div className="absolute -top-20 left-1/4 w-[50vw] h-64 bg-green-500/10 rounded-full blur-2xl"></div>
-            <div className="absolute -top-32 right-1/4 w-[60vw] h-80 bg-emerald-400/15 rounded-full blur-3xl"></div>
-            <div className="absolute -top-16 left-1/6 w-[40vw] h-48 bg-green-300/8 rounded-full blur-2xl"></div>
-
-            {/* Animated floating particles - spread across wider area */}
-            <div
-              className="absolute top-20 left-[15%] w-2 h-2 bg-green-400/60 rounded-full animate-bounce"
-              style={{ animationDelay: "0s", animationDuration: "3s" }}
-            ></div>
-            <div
-              className="absolute top-32 right-[15%] w-1 h-1 bg-green-300/80 rounded-full animate-bounce"
-              style={{ animationDelay: "1s", animationDuration: "4s" }}
-            ></div>
-            <div
-              className="absolute top-16 left-[70%] w-1.5 h-1.5 bg-emerald-400/70 rounded-full animate-bounce"
-              style={{ animationDelay: "2s", animationDuration: "5s" }}
-            ></div>
-            <div
-              className="absolute top-40 left-[10%] w-1 h-1 bg-green-500/60 rounded-full animate-bounce"
-              style={{ animationDelay: "0.5s", animationDuration: "3.5s" }}
-            ></div>
-            <div
-              className="absolute top-24 right-[10%] w-2 h-2 bg-green-400/50 rounded-full animate-bounce"
-              style={{ animationDelay: "1.5s", animationDuration: "4.5s" }}
-            ></div>
-            <div
-              className="absolute top-28 left-[85%] w-1 h-1 bg-emerald-300/70 rounded-full animate-bounce"
-              style={{ animationDelay: "2.5s", animationDuration: "4s" }}
-            ></div>
-            <div
-              className="absolute top-36 left-[5%] w-1.5 h-1.5 bg-green-500/50 rounded-full animate-bounce"
-              style={{ animationDelay: "1.2s", animationDuration: "3.8s" }}
-            ></div>
+        {/* Roterende cirkel (P3R) */}
+        <div className="anim-float" style={{
+          position: "absolute",
+          right: "6%",
+          top: "50%",
+          transform: "translateY(-50%)",
+          width: "min(40vw, 440px)",
+          height: "min(40vw, 440px)",
+          borderRadius: "50%",
+          border: "1px solid var(--green-border)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          pointerEvents: "none",
+          opacity: 0.7,
+        }}>
+          <div style={{
+            width: "78%", height: "78%", borderRadius: "50%",
+            border: "1px solid rgba(0,255,65,0.08)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+          }}>
+            <div style={{
+              width: "70%", height: "70%", borderRadius: "50%",
+              border: "1px dashed rgba(0,255,65,0.14)",
+              animation: "spin-slow 30s linear infinite",
+            }} />
           </div>
+        </div>
 
-          {/* Subtle gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-b from-green-900/5 via-transparent to-transparent"></div>
+        {/* Status badge */}
+        <div className="reveal" style={{ marginBottom: "26px" }}>
+          <span style={{
+            display: "inline-flex", alignItems: "center", gap: "10px",
+            fontFamily: "var(--font-geist-mono)", fontSize: "0.58rem",
+            letterSpacing: "0.28em", textTransform: "uppercase", color: "var(--green)",
+            padding: "6px 14px", border: "1px solid var(--green-border)", background: "var(--green-dark)",
+          }}>
+            <span className="status-dot" />
+            BESCHIKBAAR VOOR STAGE 2026
+          </span>
+        </div>
 
-          {/* Background Grid */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="grid grid-cols-12 gap-4 h-full p-8">
-              {Array.from({ length: 144 }).map((_, i) => (
-                <div key={i} className="border border-white/20"></div>
-              ))}
-            </div>
-          </div>
+        {/* Naam */}
+        <h1 className="display reveal" style={{
+          fontSize: "clamp(4rem, 13vw, 9rem)", color: "var(--white)",
+          position: "relative", zIndex: 2,
+        }}>
+          SEM<br />
+          <span style={{ color: "var(--green)", animation: "hero-glow 4s ease-in-out infinite" }}>THE</span>
+        </h1>
 
-          {/* Main Title */}
-          <div className="z-10 text-center">
-            <GlitchText text="SEMTHE" className="mb-8" />
-            <div className="space-y-2 font-mono text-sm tracking-wider">
-              <div className="text-green-400">[CREATIVE DEVELOPER]</div>
-              <div className="text-white/60">PORTFOLIO.2025.V1</div>
-            </div>
-          </div>
+        {/* Tagline typewriter */}
+        <p className="reveal" style={{
+          marginTop: "30px", fontFamily: "var(--font-geist-mono)",
+          fontSize: "clamp(0.72rem, 1.8vw, 1rem)", letterSpacing: "0.28em",
+          textTransform: "uppercase", color: "var(--white-dim)",
+        }}>
+          {displayed}<span className="anim-blink" style={{ color: "var(--green)" }}>_</span>
+        </p>
 
-          {/* Scroll Indicator */}
-          <div
-            className="absolute bottom-8 left-1/2 -translate-x-1/2 cursor-pointer group"
-            onClick={() => scrollToSection(1)}
-          >
-            <div className="flex flex-col items-center space-y-2 text-white/60 group-hover:text-white transition-colors">
-              <span className="font-mono text-xs">SCROLL</span>
-              <ArrowDown className="w-4 h-4 animate-bounce" />
-            </div>
-          </div>
+        {/* Intro */}
+        <p className="reveal" style={{
+          marginTop: "32px", maxWidth: "440px", fontFamily: "var(--font-geist-mono)",
+          fontSize: "0.8rem", lineHeight: 1.8, color: "rgba(240,240,240,0.5)",
+        }}>
+          HBO-ICT student die creatieve digitale ervaringen maakt. Scherp oog
+          voor design, detail en interactie.
+        </p>
 
-          {/* Side Navigation */}
-          <nav className="fixed right-8 top-1/2 -translate-y-1/2 z-50">
-            <div className="flex flex-col space-y-4">
-              {["HOME", "ABOUT", "WORK", "CONTACT"].map((item, index) => (
-                <button
-                  key={item}
-                  onClick={() => scrollToSection(index)}
-                  className={`font-mono text-xs tracking-wider transition-all duration-300 ${
-                    currentSection === index ? "text-green-400 scale-110" : "text-white/40 hover:text-white/80"
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </nav>
-        </section>
+        {/* CTA */}
+        <div className="reveal" style={{ marginTop: "44px", display: "flex", gap: "16px", flexWrap: "wrap" }}>
+          <button className="btn" onClick={() => document.getElementById("work")?.scrollIntoView({ behavior: "smooth" })}>
+            <span>BEKIJK MIJN WERK</span>
+          </button>
+          <button className="btn btn-ghost" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
+            <span>CONTACT</span>
+          </button>
+        </div>
+      </section>
 
-        {/* About Section */}
-        <section ref={(el) => (sectionsRef.current[1] = el)} className="min-h-screen flex items-center px-8 py-16">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-6xl font-bold mb-8 text-white">
-                ABOUT<span className="text-green-400">.</span>
-              </h2>
-              <div className="space-y-6 text-white/80 leading-relaxed">
-                <p className="text-lg">
-                  Beginnende developer met passie voor <span className="text-green-400">creatieve technologie</span> en
-                  interactieve ervaringen. Momenteel bezig met mijn studie ICT Studio richting Media aan Fontys.
-                </p>
-                <p>
-                  Ik leer elke dag bij en experimenteer graag met nieuwe technologieën om unieke digitale ervaringen te
-                  creëren.
-                </p>
+      {/* ====================== ABOUT ====================== */}
+      <section id="about" style={{ padding: "120px 36px", borderTop: "1px solid rgba(0,255,65,0.06)" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+          <h2 className="section-head reveal" style={{ marginBottom: "64px" }}>
+            ABOUT<span className="dot">.</span>
+          </h2>
+
+          <div className="about-grid" style={{
+            display: "grid", gridTemplateColumns: "0.85fr 1.15fr", gap: "64px", alignItems: "start",
+          }}>
+            {/* Foto */}
+            <div className="reveal hud-bracket" style={{ position: "relative" }}>
+              <div style={{ position: "relative", overflow: "hidden", border: "1px solid var(--green-border)" }}>
+                <img
+                  src="/images/portfoliofoto.png"
+                  alt="Sem The, creative web developer"
+                  style={{ width: "100%", display: "block", aspectRatio: "852 / 967", objectFit: "cover", filter: "grayscale(0.15) contrast(1.05)" }}
+                />
+                <div style={{
+                  position: "absolute", inset: 0,
+                  background: "linear-gradient(to top, rgba(5,5,5,0.55), transparent 45%)",
+                }} />
+                {/* Scan-lijn */}
+                <div style={{
+                  position: "absolute", left: 0, width: "100%", height: "2px",
+                  background: "linear-gradient(90deg, transparent, var(--green), transparent)",
+                  animation: "scan 4s var(--ease-in-out) infinite",
+                }} />
+                <div style={{
+                  position: "absolute", bottom: "14px", right: "14px",
+                  fontFamily: "var(--font-geist-mono)", fontSize: "0.55rem", letterSpacing: "0.15em",
+                  color: "var(--green)", background: "rgba(5,5,5,0.6)", padding: "4px 8px",
+                }}>
+                  [CREATIVE_DEVELOPER]
+                </div>
               </div>
+            </div>
 
-              <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Skills */}
-                <div>
-                  <h3 className="font-mono text-green-400 mb-4">SKILLS</h3>
-                  <div className="grid grid-cols-1 gap-4">
-                    {["React/Next.js", "JavaScript", "CSS/Tailwind", "Node.js", "UI/UX Design"].map((skill) => (
-                      <div
-                        key={skill}
-                        className="font-mono text-sm text-white/60 hover:text-green-400 hover:scale-105 transition-all duration-300 cursor-default"
-                      >
-                        → {skill}
+            {/* Bio + skills */}
+            <div>
+              <p className="reveal" style={{
+                fontFamily: "var(--font-geist-mono)", fontSize: "0.86rem", lineHeight: 1.9,
+                color: "rgba(240,240,240,0.65)", marginBottom: "20px", maxWidth: "60ch",
+              }}>
+                Ik ben Sem The, een HBO-ICT student bij Fontys ICT &amp; Media. Ik ontwerp en
+                bouw moderne webapplicaties die zowel functioneel als visueel sterk zijn.
+              </p>
+              <p className="reveal" style={{
+                fontFamily: "var(--font-geist-mono)", fontSize: "0.8rem", lineHeight: 1.9,
+                color: "rgba(240,240,240,0.4)", marginBottom: "44px", maxWidth: "60ch",
+              }}>
+                Mijn aanpak combineert een scherp designgevoel met solide techniek. De beste
+                producten ontstaan wanneer esthetiek en functionaliteit elkaar versterken.
+              </p>
+
+              {/* Skills + ambities */}
+              <div className="skills-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "40px" }}>
+                <div className="reveal">
+                  <h3 style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.62rem", letterSpacing: "0.25em", color: "var(--green)", marginBottom: "18px" }}>
+                    SKILLS
+                  </h3>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    {SKILLS.map((s) => (
+                      <div key={s} className="list-item">
+                        <span className="arrow">→</span>{s}
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Ambities */}
-                <div>
-                  <h3 className="font-mono text-green-400 mb-4">AMBITIES</h3>
-                  <div className="space-y-3">
-                    <div className="font-mono text-sm text-white/60 hover:text-green-400 hover:scale-105 transition-all duration-300 cursor-default">
-                      → Geavanceerde animaties & motion design
-                    </div>
-                    <div className="font-mono text-sm text-white/60 hover:text-green-400 hover:scale-105 transition-all duration-300 cursor-default">
-                      → AI-integratie & machine learning toepassingen
-                    </div>
+                <div className="reveal">
+                  <h3 style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.62rem", letterSpacing: "0.25em", color: "var(--green)", marginBottom: "18px" }}>
+                    AMBITIES
+                  </h3>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    {AMBITIONS.map((a) => (
+                      <div key={a} className="list-item">
+                        <span className="arrow">→</span>{a}
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Profile Image */}
-            <div className="relative">
-              <div className="relative overflow-hidden border border-green-400/30">
-                <img
-                  src="/images/portfoliofoto.png"
-                  alt="Sem - Creative Developer"
-                  className="w-full h-96 object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
-                <div className="absolute bottom-4 right-4 font-mono text-xs text-green-400 bg-black/50 px-2 py-1">
-                  [CREATIVE_DEVELOPER]
+          {/* Timeline */}
+          <div style={{ marginTop: "96px" }}>
+            <h3 className="reveal" style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.62rem", letterSpacing: "0.25em", color: "var(--green)", marginBottom: "36px" }}>
+              TIJDLIJN
+            </h3>
+            <div>
+              {TIMELINE.map((item) => (
+                <div
+                  key={item.year}
+                  className="reveal timeline-row"
+                  style={{
+                    display: "grid", gridTemplateColumns: "90px 1fr", gap: "28px",
+                    padding: "26px 0", borderBottom: "1px solid rgba(0,255,65,0.06)", alignItems: "start",
+                  }}
+                >
+                  <div style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.72rem", color: "var(--green)" }}>
+                    {item.year}
+                  </div>
+                  <div>
+                    <div style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.82rem", color: "var(--white)", marginBottom: "5px" }}>
+                      {item.label}
+                    </div>
+                    <div style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.68rem", color: "rgba(240,240,240,0.35)" }}>
+                      {item.sub}
+                    </div>
+                  </div>
                 </div>
-                {/* Subtle green glow overlay */}
-                <div className="absolute inset-0 bg-green-400/5 mix-blend-overlay"></div>
-              </div>
+              ))}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Work Section */}
-        <section ref={(el) => (sectionsRef.current[2] = el)} className="min-h-screen px-8 py-16">
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-6xl font-bold mb-16 text-white">
-              WORK<span className="text-green-400">.</span>
-            </h2>
+      {/* ====================== WORK ====================== */}
+      <section id="work" style={{ padding: "120px 36px", borderTop: "1px solid rgba(0,255,65,0.06)" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+          <h2 className="section-head reveal" style={{ marginBottom: "16px" }}>
+            WORK<span className="dot">.</span>
+          </h2>
+          <p className="reveal" style={{
+            fontFamily: "var(--font-geist-mono)", fontSize: "0.78rem",
+            color: "rgba(240,240,240,0.4)", marginBottom: "64px", maxWidth: "44ch", lineHeight: 1.8,
+          }}>
+            Een selectie van projecten waar ik trots op ben. Van concept tot deployment.
+          </p>
 
-            <div className="space-y-16">
-              {/* Project 1 - KNMI Website */}
-              <div className="group cursor-pointer">
-                <a href="https://github.com/lucasBFontys/knmi-opdracht" target="_blank" rel="noopener noreferrer">
-                  <div className="border border-white/20 p-8 hover:border-green-400/50 transition-all duration-300">
-                    <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-2xl font-bold group-hover:text-green-400 transition-colors">
-                        KNMI_WEBSITE_001
-                      </h3>
-                      <ExternalLink className="w-5 h-5 text-white/40 group-hover:text-green-400 transition-colors" />
-                    </div>
-                    <p className="text-white/60 mb-4">
-                      Promotie website voor de open-source KNMI weather app. Interactieve en informatieve pagina's om
-                      gebruikers te informeren over de voordelen van de app en downloads te verhogen.
-                    </p>
-                    <div className="flex space-x-4 font-mono text-xs text-green-400">
-                      <span>NEXT.JS</span>
-                      <span>REACT</span>
-                      <span>JAVASCRIPT</span>
-                    </div>
-                  </div>
-                </a>
-              </div>
+          <div className="work-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
+            {PROJECTS.map((p) => (
+              <a
+                key={p.num}
+                href={p.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="project-card reveal hud-bracket"
+                style={{ padding: "44px 38px" }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "28px" }}>
+                  <span style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.55rem", color: "var(--green)", letterSpacing: "0.2em" }}>
+                    [{p.num}]
+                  </span>
+                  <span style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.55rem", color: "var(--white-dim)", letterSpacing: "0.15em" }}>
+                    {p.type} · {p.year}
+                  </span>
+                </div>
 
-              {/* Project 2 - DJ Leont */}
-              <div className="group cursor-pointer">
-                <a href="https://github.com/SemThe/djleont" target="_blank" rel="noopener noreferrer">
-                  <div className="border border-white/20 p-8 hover:border-green-400/50 transition-all duration-300">
-                    <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-2xl font-bold group-hover:text-green-400 transition-colors">DJ_LEONT_002</h3>
-                      <ExternalLink className="w-5 h-5 text-white/40 group-hover:text-green-400 transition-colors" />
-                    </div>
-                    <p className="text-white/60 mb-4">
-                      Professionele DJ portfolio website met moderne interface, event showcase en booking
-                      functionaliteiten. Focus op visuele presentatie en gebruikerservaring.
-                    </p>
-                    <div className="flex space-x-4 font-mono text-xs text-green-400">
-                      <span>HTML</span>
-                      <span>CSS</span>
-                      <span>JAVASCRIPT</span>
-                    </div>
-                  </div>
-                </a>
-              </div>
+                <h3 className="display" style={{ fontSize: "clamp(1.4rem, 3vw, 2rem)", color: "var(--white)", marginBottom: "18px" }}>
+                  {p.title}
+                </h3>
 
-              {/* Coming Soon */}
-              <div className="border border-white/10 p-8 opacity-50">
-                <h3 className="text-2xl font-bold mb-4">MORE_PROJECTS</h3>
-                <p className="text-white/40 font-mono text-sm">[COMING_SOON]</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Contact Section */}
-        <section ref={(el) => (sectionsRef.current[3] = el)} className="min-h-screen flex items-center px-8 py-16">
-          <div className="max-w-6xl mx-auto w-full">
-            <h2 className="text-6xl font-bold mb-16 text-white">
-              CONTACT<span className="text-green-400">.</span>
-            </h2>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-              <div>
-                <p className="text-xl text-white/80 mb-8">
-                  Interesse in samenwerken of gewoon een praatje? Laten we contact maken!
+                <p style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.74rem", color: "rgba(240,240,240,0.45)", lineHeight: 1.8, marginBottom: "28px" }}>
+                  {p.desc}
                 </p>
 
-                <div className="space-y-6">
-                  <a
-                    href="mailto:semthe.03@icloud.com"
-                    className="flex items-center space-x-4 text-white/60 hover:text-green-400 transition-colors group"
-                  >
-                    <Mail className="w-5 h-5" />
-                    <span className="font-mono">semthe.03@icloud.com</span>
-                  </a>
-
-                  <a
-                    href="https://github.com/semthe"
-                    className="flex items-center space-x-4 text-white/60 hover:text-green-400 transition-colors group"
-                  >
-                    <Github className="w-5 h-5" />
-                    <span className="font-mono">github.com/semthe</span>
-                  </a>
-
-                  <a
-                    href="https://linkedin.com/in/semthe"
-                    className="flex items-center space-x-4 text-white/60 hover:text-green-400 transition-colors group"
-                  >
-                    <Linkedin className="w-5 h-5" />
-                    <span className="font-mono">linkedin.com/in/semthe</span>
-                  </a>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "28px" }}>
+                  {p.tags.map((t) => (
+                    <span key={t} style={{
+                      fontFamily: "var(--font-geist-mono)", fontSize: "0.52rem", letterSpacing: "0.12em",
+                      color: "var(--white-dim)", padding: "4px 9px", border: "1px solid rgba(240,240,240,0.1)", textTransform: "uppercase",
+                    }}>
+                      {t}
+                    </span>
+                  ))}
                 </div>
+
+                <div style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.58rem", color: "var(--green)", letterSpacing: "0.2em", display: "flex", alignItems: "center", gap: "8px" }}>
+                  BEKIJK OP GITHUB →
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ====================== CONTACT ====================== */}
+      <section id="contact" style={{ padding: "120px 36px", borderTop: "1px solid rgba(0,255,65,0.06)" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+          <h2 className="section-head reveal" style={{ marginBottom: "64px" }}>
+            CONTACT<span className="dot">.</span>
+          </h2>
+
+          <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "64px" }}>
+            <div className="reveal">
+              <p style={{ fontFamily: "var(--font-geist-mono)", fontSize: "1rem", lineHeight: 1.8, color: "rgba(240,240,240,0.75)", marginBottom: "40px", maxWidth: "40ch" }}>
+                Interesse in samenwerken of een stageplek? Laten we contact maken.
+              </p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+                <a href="mailto:semthe.183@gmail.com" className="list-item">
+                  <MailIcon /> semthe.183@gmail.com
+                </a>
+                <a href="https://github.com/SemThe" target="_blank" rel="noopener noreferrer" className="list-item">
+                  <GithubIcon /> github.com/SemThe
+                </a>
+                <a href="https://linkedin.com/in/semthe" target="_blank" rel="noopener noreferrer" className="list-item">
+                  <LinkedinIcon /> linkedin.com/in/semthe
+                </a>
               </div>
+            </div>
 
-              <div className="border border-white/20 p-8">
-                <div className="font-mono text-xs text-green-400 mb-4">[STATUS]</div>
-                <div className="text-white mb-4">Momenteel niet beschikbaar</div>
-                <div className="text-white/40 text-sm">
-                  Bezig met studie aan Fontys
-                  <br />
-                  Focus op leren en ontwikkelen
-                </div>
+            {/* Status box (oude stijl) */}
+            <div className="reveal hud-bracket" style={{ border: "1px solid var(--green-border)", padding: "40px", background: "var(--bg-card)" }}>
+              <div style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.58rem", color: "var(--green)", letterSpacing: "0.25em", marginBottom: "18px", display: "flex", alignItems: "center", gap: "10px" }}>
+                <span className="status-dot" /> [STATUS]
+              </div>
+              <div style={{ fontFamily: "var(--font-geist-mono)", fontSize: "1.05rem", color: "var(--white)", marginBottom: "14px" }}>
+                Beschikbaar voor stage
+              </div>
+              <div style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.74rem", color: "rgba(240,240,240,0.4)", lineHeight: 1.9 }}>
+                HBO-ICT, Fontys ICT &amp; Media<br />
+                Open voor stageplekken vanaf 2026<br />
+                Focus op frontend en design
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Footer */}
-        <footer className="border-t border-white/20 py-8 px-8">
-          <div className="max-w-6xl mx-auto flex justify-between items-center">
-            <div className="font-mono text-xs text-white/40">© 2025 SEMTHE. ALL RIGHTS RESERVED.</div>
-            <div className="font-mono text-xs text-white/40">DESIGNED & DEVELOPED BY SEMTHE</div>
-          </div>
-        </footer>
-      </main>
-    </>
+      {/* ====================== FOOTER ====================== */}
+      <footer style={{ borderTop: "1px solid rgba(0,255,65,0.1)", padding: "32px 36px" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+          <span style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.58rem", color: "rgba(240,240,240,0.35)", letterSpacing: "0.1em" }}>
+            © 2026 SEM THE
+          </span>
+          <span style={{ fontFamily: "var(--font-geist-mono)", fontSize: "0.58rem", color: "rgba(240,240,240,0.35)", letterSpacing: "0.1em" }}>
+            ONTWORPEN &amp; GEBOUWD DOOR SEM THE
+          </span>
+        </div>
+      </footer>
+
+      <style>{`
+        @media (max-width: 768px) {
+          .about-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+          .skills-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+          .work-grid { grid-template-columns: 1fr !important; }
+          .contact-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+        }
+      `}</style>
+    </main>
   )
 }
